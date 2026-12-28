@@ -26,7 +26,7 @@ Answer `y` to add the marketplace, then choose a scope. Or, from a shell:
 claude plugin install opencode-markdown --marketplace jtanios/claude-code-opencode-theme
 ```
 
-Then run `/theme` and pick **OpenCode**.
+Restart Claude Code, then run `/theme` and pick **OpenCode**.
 
 For the closest match, set your terminal's background to `#0a0a0a`. Claude Code doesn't control the window background.
 
