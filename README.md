@@ -51,3 +51,7 @@ claude plugin test .
 ## Credits
 
 The palette comes from OpenCode's [`opencode.json`](https://github.com/sst/opencode/blob/HEAD/packages/tui/src/theme/assets/opencode.json) theme, which is MIT licensed. This project isn't affiliated with OpenCode or Anthropic.
+
+## License
+
+[MIT](LICENSE)
