@@ -5,7 +5,7 @@ export type Token = { text: string; color: string; backgroundColor?: string }
 const KEYWORDS = new Set(
   (
     'abstract and as assert async await break case catch class const continue def default defer del delete do done ' +
-    'elif else end enum esac except export extends extern fi final finally fn for from func function global go if impl ' +
+    'elif else end enum esac except export extends extern fi final finally for from func function global go if impl ' +
     'implements import in instanceof interface is lambda let local loop match mod module move mut namespace new nonlocal ' +
     'not or package pass private protected pub public raise readonly ref require rescue return select self static struct ' +
     'super switch then this throw trait try type typeof union unless unsafe until use using var void when where while with yield'
@@ -18,10 +18,12 @@ const SQL = new Set(
     'else end union all exists between like asc desc with returning'
   ).split(' '),
 )
+// Words that are everyday names elsewhere.
+const FN = new Set(['rust', 'rs', 'zig', 'elixir', 'ex', 'exs', 'php', 'gleam'])
 const LITERALS = new Set(['true', 'false', 'null', 'undefined', 'nil', 'None', 'True', 'False', 'NaN'])
 
 const HASH = new Set(
-  'py python sh bash zsh shell console fish rb ruby yaml yml toml ini conf r perl pl make makefile dockerfile docker elixir ex nix tf hcl graphql'.split(' '),
+  'py python sh bash zsh shell console fish rb ruby yaml yml toml ini conf r perl pl make makefile dockerfile docker elixir ex exs nix tf hcl graphql'.split(' '),
 )
 const DASH = new Set(['sql', 'postgres', 'postgresql', 'mysql', 'sqlite', 'lua', 'haskell', 'hs'])
 const MARKUP = new Set(['html', 'xml', 'svg', 'vue', 'svelte'])
@@ -38,7 +40,9 @@ const COMMENTS = {
   markup: '<!--[\\s\\S]*?-->',
 }
 
-export function highlight(source: string, language: string): Token[] {
+export function highlight(source: string, info: string): Token[] {
+  // A fence may carry attributes: `rust,no_run`, `ts{1,3}`.
+  const language = info.toLowerCase().split(/[,{\s]/)[0] ?? ''
   const code = source.replace(/\t/g, '    ')
   if (language === 'diff' || language === 'patch') return diff(code)
   if (PLAIN.has(language) || code.length > 20000) return [{ text: code, color: C.text }]
@@ -70,6 +74,7 @@ export function highlight(source: string, language: string): Token[] {
     else if (isKey && (m[2] !== undefined || word !== undefined)) push(m[0], C.variable)
     else if (m[2] !== undefined) push(m[0], C.string)
     else if (m[3] !== undefined) push(m[0], C.number)
+    else if (word === 'fn' && FN.has(language)) push(word, C.keyword)
     else if (word !== undefined) push(word, wordColor(word, code, m.index, at, isSql, isKeyed))
     else push(m[0], C.operator)
   }

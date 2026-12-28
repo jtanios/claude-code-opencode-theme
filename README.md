@@ -1,5 +1,7 @@
 # OpenCode theme for Claude Code
 
+![A Claude Code conversation in the OpenCode theme: prompts in dark panels with a blue bar, a reply with colored markdown and code, and the gray spinner](docs/screenshot.png)
+
 Brings the look of [OpenCode](https://github.com/sst/opencode)'s default dark theme to the Claude Code terminal interface. It has two parts:
 
 - **A color theme** (`themes/opencode.json`) for the interface: accents, borders, diffs, and message backgrounds.

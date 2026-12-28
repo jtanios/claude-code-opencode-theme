@@ -46,6 +46,9 @@ test('parses the awkward cases', () => {
   expect(parseBlocks('```sh\necho hi').length).toBe(1)
   const list = parseBlocks('1. a\n\n   more\n\n2. b\n\nafter')
   expect(list.map(b => b.t)).toEqual(['list', 'para'])
+  const fn = (language: string) => highlight('fn x', language)[0]?.color
+  for (const language of ['rust', 'rust,no_run', 'Rust', 'elixir', 'php']) expect(fn(language)).toBe('#9d7cd8')
+  expect(fn('ts')).toBe('#eeeeee')
   const src = 'def f(x):\n\treturn "a" # b'
   expect(highlight(src, 'py').map(k => k.text).join('')).toBe(src.replace('\t', '    '))
 })

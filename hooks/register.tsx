@@ -136,9 +136,13 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || !(await isActive($))) return next(e)
-    const { Client } = $.ui.resolve(e)
+    const { Box, Client } = $.ui.resolve(e)
     const label = `${e.props.message ?? e.props.word}${e.props.suffix}`
-    return <Client key="spinner" module="./spinner.tsx" props={{ label, color: C.muted }} />
+    return (
+      <Box marginTop={1}>
+        <Client key="spinner" module="./spinner.tsx" props={{ label, color: C.muted }} />
+      </Box>
+    )
   })
 
   on('config.set', { key: 'theme' }, async ($, e, next) => {
