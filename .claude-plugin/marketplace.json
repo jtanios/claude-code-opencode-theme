@@ -1,0 +1,5 @@
+{
+  "name": "claude-code-opencode-theme",
+  "owner": { "name": "John Tanios" },
+  "plugins": [{ "name": "opencode-markdown", "source": "./" }]
+}

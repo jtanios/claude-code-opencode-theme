@@ -1,0 +1,7 @@
+{
+  "name": "opencode-markdown",
+  "version": "0.1.0",
+  "description": "OpenCode's default dark theme for Claude Code, with replies' markdown and code in OpenCode's colors",
+  "author": { "name": "John Tanios" },
+  "repository": "https://github.com/jtanios/claude-code-opencode-theme"
+}
