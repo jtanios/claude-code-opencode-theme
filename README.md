@@ -3,9 +3,12 @@
 Brings the look of [OpenCode](https://github.com/sst/opencode)'s default dark theme to the Claude Code terminal interface. It has two parts:
 
 - **A color theme** (`themes/opencode.json`) for the interface: accents, borders, diffs, and message backgrounds.
-- **A mod** (`hooks/`) that draws the markdown and code blocks in Claude's replies in OpenCode's colors, which a theme file can't do on its own.
+- **A mod** (`hooks/`) for what a theme file can't do on its own:
+  - markdown and code blocks in Claude's replies, in OpenCode's colors
+  - your prompts as a dark panel with a blue bar on the left
+  - OpenCode's gray braille spinner
 
-The mod only changes replies while the OpenCode theme is active. Other themes are left alone.
+The mod only changes these while the OpenCode theme is active. Other themes are left alone.
 
 ## Install
 
@@ -31,6 +34,8 @@ For the closest match, set your terminal's background to `#0a0a0a`. Claude Code 
 - Tables keep Claude Code's own drawing.
 - Code blocks use a small built-in highlighter, so some words may be colored differently than in OpenCode.
 - File edits and tool output keep Claude Code's syntax colors.
+- The spinner line doesn't show elapsed time or token counts.
+- The input box keeps Claude Code's shape, because mods can't redraw it. The theme only colors its lines.
 - Clicking a file path in a reply to open it may not work.
 
 ## Development

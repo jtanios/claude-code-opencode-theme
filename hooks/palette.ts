@@ -2,6 +2,8 @@
 export const C = {
   text: '#eeeeee',
   muted: '#808080',
+  panel: '#141414',
+  user: '#5c9cf5',
   heading: '#9d7cd8',
   link: '#fab283',
   linkText: '#56b6c2',

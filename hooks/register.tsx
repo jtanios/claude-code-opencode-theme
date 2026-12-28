@@ -48,6 +48,16 @@ function drawCode(t: Table, source: string, language: string) {
   )
 }
 
+// A left edge as tall as its parent: the Box clips the spare rows.
+function drawBar(t: Table, glyph: string, color: string, rows: number) {
+  const { Box, Text } = t
+  return (
+    <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
+      <Text color={color}>{Array(rows).fill(glyph).join('\n')}</Text>
+    </Box>
+  )
+}
+
 function drawBlock(t: Table, b: Block, color: string, columns: number) {
   const { Box, Text, Markdown } = t
   switch (b.t) {
@@ -64,9 +74,7 @@ function drawBlock(t: Table, b: Block, color: string, columns: number) {
     case 'quote':
       return (
         <Box flexDirection="column" gap={1} paddingLeft={2} position="relative">
-          <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
-            <Text color={C.muted}>{Array(200).fill('▎').join('\n')}</Text>
-          </Box>
+          {drawBar(t, '▎', C.muted, 200)}
           {b.blocks.map(x => drawBlock(t, x, C.quote, columns - 2))}
         </Box>
       )
@@ -95,7 +103,7 @@ export const register: Register = on => {
     const { Box, Text } = t
     const columns = Math.max(10, (e.viewport?.columns ?? 80) - 4)
     return (
-      <Box flexDirection="row">
+      <Box flexDirection="row" marginTop={1}>
         <Box width={2} flexShrink={0}>
           <Text color={C.text}>{e.props.isFirstOfReply ? '⏺' : ' '}</Text>
         </Box>
@@ -106,9 +114,31 @@ export const register: Register = on => {
     )
   })
 
+  on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
+    if (e.surface !== 'terminal' || e.props.origin.kind !== 'composer' || !(await isActive($))) return next(e)
+    const t = $.ui.resolve(e)
+    const { Box, Text } = t
+    const text = e.props.text.replace(/\t/g, '    ').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, '')
+    const columns = Math.max(10, (e.viewport?.columns ?? 80) - 6)
+    const rows = text.split('\n').reduce((n, line) => n + 1 + Math.ceil((line.length * 2) / columns), 2)
+    return (
+      <Box position="relative" width="100%" marginTop={1} backgroundColor={C.panel} paddingY={1} paddingLeft={3} paddingRight={2}>
+        {drawBar(t, '┃', C.user, Math.min(rows, 5000))}
+        <Text color={C.text}>{text}</Text>
+      </Box>
+    )
+  })
+
   on('ui.render', { component: 'CodeBlock' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || !e.props.isClosed || !(await isActive($))) return next(e)
     return drawCode($.ui.resolve(e), e.props.source, e.props.language)
+  })
+
+  on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
+    if (e.surface !== 'terminal' || !(await isActive($))) return next(e)
+    const { Client } = $.ui.resolve(e)
+    const label = `${e.props.message ?? e.props.word}${e.props.suffix}`
+    return <Client key="spinner" module="./spinner.tsx" props={{ label, color: C.muted }} />
   })
 
   on('config.set', { key: 'theme' }, async ($, e, next) => {

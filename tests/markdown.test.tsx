@@ -49,3 +49,40 @@ test('parses the awkward cases', () => {
   const src = 'def f(x):\n\treturn "a" # b'
   expect(highlight(src, 'py').map(k => k.text).join('')).toBe(src.replace('\t', '    '))
 })
+
+test('draws the spinner through its own module', async ($, on) => {
+  on('config.list', theme('custom:opencode') as never)
+  const ui = await $.ui.mount({
+    plugin: 'opencode-markdown',
+    surface: 'terminal',
+    component: 'Spinner',
+    requestId: 's',
+    props: { word: 'Fermenting', message: null, suffix: '…', mode: 'thinking' },
+  })
+  const client = await ui.find({ type: 'Client' })
+  expect((client?.props as { props?: unknown } | undefined)?.props).toEqual({ label: 'Fermenting…', color: '#808080' })
+  await ui.unmount()
+})
+
+test('draws typed prompts as a panel and leaves other rows alone', async ($, on) => {
+  on('config.list', theme('custom:opencode') as never)
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+  const row = (kind: string) =>
+    ({
+      plugin: 'opencode-markdown',
+      surface: 'terminal',
+      component: 'UserMessage',
+      requestId: kind,
+      props: { text: 'which one?', origin: { kind }, isExpanded: false },
+    }) as never
+  const mine = await $.ui.mount(row('composer'))
+  expect(await mine.find({ type: 'Text', text: /^which one\?$/ })).toBeDefined()
+  expect(((await mine.find({ type: 'Text', text: /┃/ }))?.props as { color?: string } | undefined)?.color).toBe('#5c9cf5')
+  await mine.unmount()
+  const other = await $.ui.mount(row('task-notification'))
+  expect(await other.find({ type: 'Text', text: /engine/ })).toBeDefined()
+  await other.unmount()
+})
